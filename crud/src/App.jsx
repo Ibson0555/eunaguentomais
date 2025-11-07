@@ -2,8 +2,20 @@ import React, { useState } from "react";
 import TarefaForm from "./TarefaForm";
 import "./App.css";
 
-function TarefaItem({ texto }) {
-  return <li>{texto}</li>;
+function TarefaItem({ tarefa, editarTarefa, excluirTarefa }) {
+  return (
+    <li>
+      <span>{tarefa.texto}</span>
+      <div className="acoes">
+        <button onClick={() => editarTarefa(tarefa)} className="btn-editar">
+          Editar
+        </button>
+        <button onClick={() => excluirTarefa(tarefa.id)} className="btn-excluir">
+          Excluir
+        </button>
+      </div>
+    </li>
+  );
 }
 
 function App() {
@@ -12,30 +24,58 @@ function App() {
     { id: 2, texto: "Construir um CRUD" },
   ]);
 
+  const [tarefaEditando, setTarefaEditando] = useState(null);
+
   const adicionarTarefa = (texto) => {
     const novaTarefa = {
-      id: Date.now(),
+      id: Date.now(), 
       texto: texto,
-      concluida: false,
+      concluida: false, 
     };
 
     setTarefas([...tarefas, novaTarefa]);
   };
 
- return (
-  <div className="app">
-    <h1>Minha Lista de Tarefas (CRUD)</h1>
+  const atualizarTarefa = (id, novoTexto) => {
+    setTarefas(
+      tarefas.map((tarefa) =>
+        tarefa.id === id ? { ...tarefa, texto: novoTexto } : tarefa
+      )
+    );
+    setTarefaEditando(null); 
+  };
 
-    <TarefaForm adicionarTarefa={adicionarTarefa} />
+  const excluirTarefa = (id) => {
+    setTarefas(tarefas.filter((tarefa) => tarefa.id !== id));
+  };
 
-    <ul>
-      {tarefas.map((tarefas) => (
+  const editarTarefa = (tarefa) => {
+    setTarefaEditando(tarefa);
+  };
 
-        <TarefaItem key={tarefas.id} texto={tarefas.texto} /> 
-      ))}
-    </ul>
-  </div>
- );
+  return (
+    <div className="app">
+      <h1>Minha Lista de Tarefas (CRUD)</h1>
+
+      <TarefaForm
+        adicionarTarefa={adicionarTarefa}
+        atualizarTarefa={atualizarTarefa}
+        tarefaEditando={tarefaEditando}
+        setTarefaEditando={setTarefaEditando}
+      />
+
+      <ul>
+        {tarefas.map((tarefa) => (
+          <TarefaItem
+            key={tarefa.id}
+            tarefa={tarefa}
+            editarTarefa={editarTarefa}
+            excluirTarefa={excluirTarefa}
+          />
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export default App;
